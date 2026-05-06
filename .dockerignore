@@ -1,0 +1,17 @@
+.git
+.env
+.env.example
+node_modules
+__pycache__
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.DS_Store
+venv
+.venv
+docker-compose.yml
+docker-run-screenshot.png
+docker-api-smoke.txt

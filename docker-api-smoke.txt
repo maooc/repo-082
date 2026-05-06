@@ -1,0 +1,59 @@
+=== Docker API Smoke Test - 082_request-system ===
+Date: 2026-05-05 (Round 2 Verification)
+
+--- Build ---
+docker build -t docker-question-082 .
+Result: SUCCESS
+
+--- Run ---
+docker rm -f docker-question-082 2>/dev/null
+docker run -d -p 18082:8000 --name docker-question-082 docker-question-082
+Result: SUCCESS
+
+--- Health Check ---
+curl -fsS http://127.0.0.1:18082/health
+{"status":"healthy","version":"1.0.0"}
+Result: SUCCESS
+
+--- Root Endpoint ---
+curl -fsS http://127.0.0.1:18082/
+{"message":"数据资产目录与权限申请系统 - MVP","docs":"/docs","openapi":"/openapi.json"}
+Result: SUCCESS
+
+--- Login Test ---
+curl -fsS -X POST "http://127.0.0.1:18082/api/auth/login" -H "Content-Type: application/x-www-form-urlencoded" -d "username=analyst&password=analyst123"
+{"access_token":"eyJhbGciOiJIUzI1NiIs...","token_type":"bearer"}
+Result: SUCCESS
+
+--- Assets List ---
+curl -fsS "http://127.0.0.1:18082/api/assets" -H "Authorization: Bearer $TOKEN"
+Returns 3 assets: 保单主表, 理赔记录表, 客户信息表
+Result: SUCCESS
+
+--- Acceptance Test ---
+docker exec docker-question-082 python test_acceptance.py
+All 5 steps passed: login, query, submit, approve, revoke
+Result: SUCCESS
+
+--- Owner Permissions Test ---
+docker exec docker-question-082 python test_owner_permissions.py
+Owner filtering and cross-owner approval rejection verified
+Result: SUCCESS
+
+--- Git Status ---
+docker exec docker-question-082 git status --short
+(empty)
+Result: SUCCESS
+
+--- Docker Compose Residual Check ---
+grep -ri "docker.compose\|docker-compose" across all .md/.txt/.yml files
+Result: NO MATCHES (clean)
+
+--- Screenshot ---
+docker-run-screenshot.png saved (Swagger UI at http://127.0.0.1:18082/docs)
+Result: SUCCESS
+
+--- Access URLs ---
+API: http://127.0.0.1:18082
+Health: http://127.0.0.1:18082/health
+Swagger: http://127.0.0.1:18082/docs
